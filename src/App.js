@@ -9,9 +9,10 @@ import {
   getDocs,
   deleteDoc,
   doc,
-  getDoc,
-  setDoc
+  setDoc,
+  onSnapshot
 } from "firebase/firestore";
+import { REASONS, MOODS } from "./config";
 
 // ================= NAVBAR =================
 function Navbar() {
@@ -107,7 +108,9 @@ function createBurst(x, y) {
 }
 
 // ================= MAIN APP =================
-export default function App() {
+const byDate = (a, b) => (a.date || "").localeCompare(b.date || "");
+
+export default function App({ role, onLogout }) {
   const audioRef = useRef(null);
 const [playing, setPlaying] = useState(false);
 const [started, setStarted] = useState(false);
@@ -139,7 +142,19 @@ const startMusic = () => {
   return Math.floor(diff / (1000 * 60 * 60 * 24));
   };
   const [showSecret, setShowSecret] = useState(false);
-  const [role, setRole] = useState("M");
+  const [draft, setDraft] = useState("");
+  const [saved, setSaved] = useState("");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [popup, setPopup] = useState(null);
+  const [moods, setMoods] = useState({});
+  const [, setTick] = useState(0);
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, "0")).join("-");
+  const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  const partner = role === "M" ? "K" : "M";
+  const moodOf = (who) => MOODS.find((m) => m.label === moods[who]);
   const [secretNotes, setSecretNotes] = useState({
   M: "",
   K: ""
@@ -147,11 +162,11 @@ const startMusic = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const theme = {
   M: {
-    background: "#729ff3",
+    background: "linear-gradient(180deg,#bcd4ff,#e9e0ff 55%,#ffe4ef)",
     accent: "#ff4d6d"
   },
   K: {
-    background: "#ffb6c1",
+    background: "linear-gradient(180deg,#ffc9d6,#ffe3ea 55%,#e6edff)",
     accent: "#4d79ff"
   }
 };
@@ -161,27 +176,52 @@ const startMusic = () => {
     image: null,
     date: ""
   });
-useEffect(() => {
-  const fetchNotes = async () => {
-    const ref = doc(db, "secret", "notes");
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      setSecretNotes(snap.data());
-    } else {
-      await setDoc(ref, { M: "", K: "" });
+  // refresh every minute so a new day starts on its own
+  useEffect(() => {
+    const t = setInterval(() => setTick((n) => n + 1), 60000);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(
+    () => onSnapshot(doc(db, "secret", "notes"),
+      (snap) => setSecretNotes({ M: "", K: "", ...snap.data() }),
+      (err) => console.error(err)),
+    []
+  );
+
+  useEffect(() => {
+    setMoods({});
+    return onSnapshot(doc(db, "moods", today),
+      (snap) => setMoods(snap.data() || {}),
+      (err) => console.error(err));
+  }, [today]);
+
+  const openLetter = () => {
+    setDraft(secretNotes[role] || "");
+    setSaved("");
+    setShowSecret(true);
+  };
+
+  const saveNote = async () => {
+    setSaved("Saving...");
+    try {
+      await setDoc(doc(db, "secret", "notes"), { [role]: draft }, { merge: true });
+      setSaved("Saved 💗");
+    } catch (err) {
+      console.error(err);
+      setSaved("Couldn't save. Try again.");
     }
   };
-  fetchNotes();
-}, []);
-const updateNote = async (value) => {
-  const updated = {
-    ...secretNotes,
-    [role]: value
+
+  const pickMood = async (label) => {
+    try {
+      await setDoc(doc(db, "moods", today), { [role]: label }, { merge: true });
+      setPopup(null);
+    } catch (err) {
+      console.error(err);
+      alert("Couldn't save your mood. Try again.");
+    }
   };
-  setSecretNotes(updated);
-  const ref = doc(db, "secret", "notes");
-  await setDoc(ref, updated, { merge: true });
-};
   const handleClick = (e) => {
     const newBurst = createBurst(e.clientX, e.clientY);
     setBursts((prev) => [...prev, ...newBurst]);
@@ -202,7 +242,7 @@ const updateNote = async (value) => {
           ...d.data()
         })) || [];
 
-        setMoments(data);
+        setMoments(data.sort(byDate));
       } catch (err) {
         console.error(err);
       } finally {
@@ -213,40 +253,47 @@ const updateNote = async (value) => {
     fetchMoments();
   }, []);
 
-  const handleAddMoment = async () => {
-    if (!newMoment.image || !newMoment.date) return;
-
-    const imageUrl = await uploadToCloudinary(newMoment.image);
-    if (!imageUrl) return;
-
-    await addDoc(collection(db, "moments"), {
-      title: newMoment.title,
-      description: newMoment.description,
-      date: newMoment.date,
-      image: imageUrl,
-      uploadedBy: role
-    });
-
-    const snapshot = await getDocs(collection(db, "moments"));
-
-    const data = snapshot.docs.map((d) => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    setMoments(data);
-
-    setNewMoment({
-      title: "",
-      description: "",
-      image: null,
-      date: ""
-    });
+  const handleAddMoment = async (e) => {
+    if (busy) return;
+    if (!newMoment.image || !newMoment.date) {
+      setStatus("Pick a date and a photo first 💗");
+      return;
+    }
+    const fileInput = e.target.parentElement.querySelector('input[type="file"]');
+    setBusy(true);
+    setStatus("Uploading...");
+    try {
+      const imageUrl = await uploadToCloudinary(newMoment.image);
+      if (!imageUrl) throw new Error("upload failed");
+      const moment = {
+        title: newMoment.title,
+        description: newMoment.description,
+        date: newMoment.date,
+        image: imageUrl,
+        uploadedBy: role
+      };
+      const ref = await addDoc(collection(db, "moments"), moment);
+      setMoments((prev) => [...prev, { id: ref.id, ...moment }].sort(byDate));
+      setNewMoment({ title: "", description: "", image: null, date: "" });
+      fileInput.value = "";
+      setStatus("Added 💗");
+    } catch (err) {
+      console.error(err);
+      setStatus("Couldn't add it. Try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const deleteMoment = async (id) => {
-    await deleteDoc(doc(db, "moments", id));
-    setMoments((prev) => prev.filter((m) => m.id !== id));
+    if (!window.confirm("Delete this moment for both of you?")) return;
+    try {
+      await deleteDoc(doc(db, "moments", id));
+      setMoments((prev) => prev.filter((m) => m.id !== id));
+    } catch (err) {
+      console.error(err);
+      alert("Couldn't delete it. Try again.");
+    }
   };
 const cuteInput = {
   padding: "10px",
@@ -258,10 +305,10 @@ const cuteInput = {
 };
   return (
     <main
+      className="cute"
       onClick={(e) => {
         if (
-          e.target.tagName !== "INPUT" &&
-          e.target.tagName !== "BUTTON"
+          !e.target.closest("input, button, select, textarea, .overlay")
         ) {
           handleClick(e);
         }
@@ -411,7 +458,8 @@ const cuteInput = {
       <section
         id="home"
         style={{
-          height: "100vh",
+          minHeight: "100vh",
+          padding: "80px 0 30px",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
@@ -420,21 +468,22 @@ const cuteInput = {
         }}
       >
         <div>
-  <h1 style={{ fontSize: "75px", marginBottom: "10px" }}>
+  <div className="floaties" aria-hidden="true">{["💗","🌸","✨","💕","🎀","💗"].map((e,i)=><span key={i}>{e}</span>)}</div>
+  <h1 className="name">
     Langga ❤️
   </h1>
 
-  <p style={{ fontSize: "50px", opacity: 0.8 }}>
+  <p className="face">
     ≽ ^⎚ ˕ ⎚^ ≼
   </p>
-  <h2 style={{ fontSize: "30px", marginTop: "10px" }}>
-    We've been together for {getDaysTogether()} days 💕
+  <h2 className="days">
+    together for<b>{getDaysTogether()}</b>days 💕
   </h2>
   <audio ref={audioRef} loop>
   <source src={songs[currentSong].src} type="audio/mpeg" />
 </audio>
 
-<div onClick={startMusic} style={{  marginLeft: "100px", marginTop: "20px", display: "flex", gap: "10px", alignItems: "center" }}>
+<div onClick={startMusic} className="player">
 
   {/* 🎵 SONG SELECTOR */}
         <select
@@ -534,12 +583,20 @@ const cuteInput = {
         >
           Next ⏭
         </button>
-        </div>
+                </div>
+  <div className="daily">
+    <button className="pill" onClick={() => setPopup("reason")}>🍯 Today's reason</button>
+    <button className="pill" onClick={() => setPopup("mood")}>How are you today?</button>
+    <div className="days">
+      <span>M {moodOf("M")?.emoji || "…"} | K {moodOf("K")?.emoji || "…"}</span>
+      {moodOf(partner) && <small>{partner} feels {moodOf(partner).label.toLowerCase()}: {moodOf(partner).line}</small>}
+    </div>
+  </div>
 </div>
       </section>
 
       {/* MOMENTS */}
-        <section style={{ padding: "40px", background: "transparent" }}>
+        <section className="moments">
   <h1 style={{ textAlign: "center", marginBottom: "20px" }}>
     Our Moments ❤️
   </h1>
@@ -601,6 +658,7 @@ const cuteInput = {
 
         <button
           onClick={handleAddMoment}
+          disabled={busy}
           onMouseEnter={(e) => {
           e.target.style.transform = "scale(1.05)";
           }}
@@ -619,8 +677,9 @@ const cuteInput = {
             fontWeight: "bold"
           }}
         >
-          Add Moment 💕
+          {busy ? "Uploading..." : "Add Moment 💕"}
         </button>
+        {status && <small style={{ textAlign: "center" }}>{status}</small>}
       </div>
 
       {loading && <p style={{ textAlign: "center" }}>Loading...</p>}
@@ -636,6 +695,7 @@ const cuteInput = {
         {moments.map((m, index) => (
           <div
             key={m.id}
+            className="polaroid"
             style={{
               background: "white",
               borderRadius: "15px",
@@ -723,25 +783,18 @@ const cuteInput = {
     zIndex: 1000
   }}
 >
-  {/* ROLE BUTTON */}
   <button
-    onClick={() => setRole(role === "M" ? "K" : "M")}
-    style={{
-      padding: "10px 15px",
-      borderRadius: 10,
-      border: "none",
-      cursor: "pointer",
-      background: theme[role].accent,
-      color: "white",
-      fontWeight: "bold"
-    }}
+    onClick={onLogout}
+    title="Log out"
+    style={{ padding: "10px 15px", borderRadius: 10, border: "none", cursor: "pointer",
+      background: theme[role].accent, color: "white", fontWeight: "bold" }}
   >
-    {role}
+    {role} · Log out
   </button>
 
   {/* SECRET BUTTON */}
   <button
-    onClick={() => setShowSecret(true)}
+    onClick={openLetter}
     style={{
       padding: "10px 15px",
       borderRadius: 10,
@@ -766,7 +819,7 @@ const cuteInput = {
       style={{
         position: "fixed",
         inset: 0,
-        background: "linear-gradient(135deg, #80b3c7, #bfe9ff)",
+        background: "linear-gradient(160deg, #ff9fbb, #ffd6e2)",
         zIndex: 9999,
         display: "flex",
         flexDirection: "column",
@@ -780,7 +833,7 @@ const cuteInput = {
       {/* VIEW BOTH NOTES */}
       <div style={{ display: "flex", gap: 40, marginTop: 20 }}>
         
-        <div style={{ color: "#224f63", fontSize: "20px" }}>
+        <div className="note" style={{ color: "#224f63" }}>
           <h3>M Note</h3>
           <p style={{
           whiteSpace: "pre-wrap",
@@ -790,7 +843,7 @@ const cuteInput = {
           </p>
         </div>
 
-        <div style={{ color: "#ca3662", fontSize: "20px" }}>
+        <div className="note" style={{ color: "#ca3662" }}>
           <h3>K Note</h3>
           <p style={{
           whiteSpace: "pre-wrap",
@@ -803,11 +856,11 @@ const cuteInput = {
 
       {/* ONLY EDIT OWN NOTE */}
       <textarea
-        value={secretNotes[role] || ""}
-        onChange={(e) => updateNote(e.target.value)}
+        value={draft}
+        onChange={(e) => { setDraft(e.target.value); setSaved(""); }}
         style={{
           width: "100%",
-          maxWidth: 200,
+          maxWidth: 300,
           height: 100,
           padding: 15,
           borderRadius: 15,
@@ -817,6 +870,9 @@ const cuteInput = {
           whiteSpace: "pre-wrap"
         }}
       />
+
+      <button className="pill" style={{ marginTop: 12 }} onClick={saveNote}>Save my note</button>
+      <small style={{ minHeight: 20 }}>{saved}</small>
 
       <button
         onClick={() => setShowSecret(false)}
@@ -833,6 +889,31 @@ const cuteInput = {
     </motion.div>
   )}
 </AnimatePresence>
+
+      {popup && (
+        <div className="overlay" onClick={() => setPopup(null)}>
+          <div className="card" onClick={(e) => e.stopPropagation()}>
+            {popup === "reason" ? (
+              <>
+                <h2>🍯 Today's reason</h2>
+                <p>{REASONS.length ? REASONS[dayNumber % REASONS.length] : "Add some reasons in config.js"}</p>
+              </>
+            ) : (
+              <>
+                <h2>How are you today?</h2>
+                <div className="grid">
+                  {MOODS.map((m) => (
+                    <button key={m.label} className={moods[role] === m.label ? "on" : ""} onClick={() => pickMood(m.label)}>
+                      <span>{m.emoji}</span>{m.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            <button className="pill" onClick={() => setPopup(null)}>Close</button>
+          </div>
+        </div>
+      )}
 
       <Footer/>
     </main>

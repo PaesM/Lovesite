@@ -1,13 +1,15 @@
+import '@fontsource/fredoka/400.css';
+import '@fontsource/fredoka/600.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import App from './App';
+import Gate from "./Gate";
 import reportWebVitals from './reportWebVitals';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <App />
+    <Gate />
   </React.StrictMode>
 );
 
