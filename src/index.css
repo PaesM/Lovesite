@@ -42,7 +42,7 @@ code {
 .daily { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:20px; }
 .overlay { position:fixed; inset:0; z-index:9999; background:rgba(107,59,87,.45); display:flex; align-items:center; justify-content:center; }
 .card { background:#fff; border-radius:28px; padding:24px; width:280px; text-align:center; }
-.grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
-.grid button { border:2px solid #ffd0de; background:#fff; padding:8px 2px; cursor:pointer; font-size:13px; }
-.grid button span { display:block; font-size:26px; }
-.grid button.on { background:#ffd0de; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+.cute .grid button { border:2px solid #ffd0de; border-radius:18px !important; background:#fff; padding:10px 4px; cursor:pointer; font-size:13px; }
+.grid button span { display:block; font-size:18px; white-space:nowrap; }
+.cute .grid button.on { background:#ffd0de; }
