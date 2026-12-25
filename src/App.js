@@ -271,7 +271,8 @@ const startMusic = () => {
         description: newMoment.description,
         date: newMoment.date,
         image: imageUrl,
-        uploadedBy: role
+        uploadedBy: role,
+        createdAt: Date.now()
       };
       const ref = await addDoc(collection(db, "moments"), moment);
       setMoments((prev) => [...prev, { id: ref.id, ...moment }].sort(byDate));
