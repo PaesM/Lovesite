@@ -123,6 +123,8 @@ const songs = [
   { title: "Paragraphs", src: "/paragraphs.mp3" },
   { title: "Seasons", src: "/seasons.mp3" },
   { title: "Tiptoe", src: "/tiptoe.mp3" }
+  { title: "Misty", src: "/misty.mp3" }
+  { title: "Valentine", src: "/valentine.mp3" }  
 ];
 
 const [currentSong, setCurrentSong] = useState(0);
@@ -589,9 +591,16 @@ const cuteInput = {
   <div className="daily">
     <button className="pill" onClick={() => setPopup("reason")}>🍯 Today's reason</button>
     <button className="pill" onClick={() => setPopup("mood")}>How are you today?</button>
-    <div className="days">
-      <span>M {moodOf("M")?.emoji || "…"} | K {moodOf("K")?.emoji || "…"}</span>
-      {moodOf(partner) && <small>{partner} feels {moodOf(partner).label.toLowerCase()}: {moodOf(partner).line}</small>}
+        <div className="days">
+      <span>As of today, <b style={{ fontSize: "inherit", color: "inherit" }}>{partner}</b> is feeling:</span>
+      <span style={{ fontSize: 28, color: "#ff5c8a", whiteSpace: "nowrap" }}>
+        {moodOf(partner)?.emoji || "…"}
+      </span>
+      <span>{moodOf(partner)?.label || "not picked yet"}</span>
+      {moodOf(partner) && <small>{moodOf(partner).line}</small>}
+      <small style={{ marginTop: 8, opacity: 0.7 }}>
+        You: {moodOf(role)?.label || "not picked yet"}
+      </small>
     </div>
   </div>
 </div>
