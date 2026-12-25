@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-
+import Jar from "./Jar";
 // Firebase (ONLY Firestore now)
 import { db } from "./firebase";
 import {
@@ -12,7 +12,7 @@ import {
   setDoc,
   onSnapshot
 } from "firebase/firestore";
-import { REASONS, MOODS } from "./config";
+import { MOODS } from "./config";
 
 // ================= NAVBAR =================
 function Navbar() {
@@ -152,7 +152,6 @@ const startMusic = () => {
   const now = new Date();
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map((n) => String(n).padStart(2, "0")).join("-");
-  const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
   const partner = role === "M" ? "K" : "M";
   const moodOf = (who) => MOODS.find((m) => m.label === moods[who]);
   const [secretNotes, setSecretNotes] = useState({
@@ -890,26 +889,21 @@ const cuteInput = {
   )}
 </AnimatePresence>
 
-      {popup && (
+            {popup === "reason" && (
+        <Jar role={role} partner={partner} today={today} onClose={() => setPopup(null)} />
+      )}
+
+      {popup === "mood" && (
         <div className="overlay" onClick={() => setPopup(null)}>
           <div className="card" onClick={(e) => e.stopPropagation()}>
-            {popup === "reason" ? (
-              <>
-                <h2>🍯 Today's reason</h2>
-                <p>{REASONS.length ? REASONS[dayNumber % REASONS.length] : "Add some reasons in config.js"}</p>
-              </>
-            ) : (
-              <>
-                <h2>How are you today?</h2>
-                <div className="grid">
-                  {MOODS.map((m) => (
-                    <button key={m.label} className={moods[role] === m.label ? "on" : ""} onClick={() => pickMood(m.label)}>
-                      <span>{m.emoji}</span>{m.label}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
+            <h2>How are you today?</h2>
+            <div className="grid">
+              {MOODS.map((m) => (
+                <button key={m.label} className={moods[role] === m.label ? "on" : ""} onClick={() => pickMood(m.label)}>
+                  <span>{m.emoji}</span>{m.label}
+                </button>
+              ))}
+            </div>
             <button className="pill" onClick={() => setPopup(null)}>Close</button>
           </div>
         </div>
