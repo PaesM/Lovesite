@@ -12,10 +12,10 @@ export const REASONS = [
 ];
 
 export const MOODS = [
-  { emoji: "😊", label: "Happy", line: "keep that smile going" },
-  { emoji: "🥰", label: "Clingy", line: "cuddles required" },
-  { emoji: "😴", label: "Sleepy", line: "tuck them in" },
-  { emoji: "🥺", label: "Miss you", line: "send a message now" },
-  { emoji: "😤", label: "Grumpy", line: "approach with snacks" },
-  { emoji: "😔", label: "Sad", line: "go give a hug" },
+  { emoji: "(◕‿◕)", label: "Happy", line: "keep that smile going" },
+  { emoji: "(っ´ω`)っ", label: "Clingy", line: "cuddles required" },
+  { emoji: "(－_－) zzZ", label: "Sleepy", line: "tuck them in" },
+  { emoji: "(｡•́︿•̀｡)", label: "Miss you", line: "send a message now" },
+  { emoji: "(¬､¬)", label: "Angry", line: "approach with snacks" },
+  { emoji: "(╥_╥)", label: "Sad", line: "go give a hug" },
 ];
