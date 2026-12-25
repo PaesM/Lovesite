@@ -122,8 +122,8 @@ const songs = [
   { title: "Needy", src: "/needy.mp3" },
   { title: "Paragraphs", src: "/paragraphs.mp3" },
   { title: "Seasons", src: "/seasons.mp3" },
-  { title: "Tiptoe", src: "/tiptoe.mp3" }
-  { title: "Misty", src: "/misty.mp3" }
+  { title: "Tiptoe", src: "/tiptoe.mp3" },
+  { title: "Misty", src: "/misty.mp3" },
   { title: "Valentine", src: "/valentine.mp3" }  
 ];
 
