@@ -46,3 +46,5 @@ code {
 .cute .grid button { border:2px solid #ffd0de; border-radius:18px !important; background:#fff; padding:10px 4px; cursor:pointer; font-size:13px; }
 .grid button span { display:block; font-size:18px; white-space:nowrap; }
 .cute .grid button.on { background:#ffd0de; }
+.cute nav { justify-content:flex-start !important; padding-left:20px !important; }
+.floaties span:nth-child(n+4) { display:none; }
