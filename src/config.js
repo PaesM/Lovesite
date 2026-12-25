@@ -22,4 +22,5 @@ export const MOODS = [
   { emoji: "(っ´ཀ`)っ", label: "Hungry", line: "food delivery, stat" },
   { emoji: "(˶¬ᴗ¬˶)", label: "Horny", line: "oh? 👀" },
   { emoji: "(ㆆ_ㆆ)", label: "Neutral", line: "just checking in" },
+  { emoji: "(ㆆࡇㆆ\")", label: "Bored", line: "entertain them" },
 ];
