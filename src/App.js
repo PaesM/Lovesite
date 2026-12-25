@@ -108,7 +108,9 @@ function createBurst(x, y) {
 }
 
 // ================= MAIN APP =================
-const byDate = (a, b) => (a.date || "").localeCompare(b.date || "");
+const byDate = (a, b) =>
+  (b.createdAt || 0) - (a.createdAt || 0) ||
+  (b.date || "").localeCompare(a.date || "");
 
 export default function App({ role, onLogout }) {
   const audioRef = useRef(null);
