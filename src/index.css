@@ -48,3 +48,4 @@ code {
 .cute .grid button.on { background:#ffd0de; }
 .cute nav { justify-content:flex-start !important; padding-left:20px !important; }
 .floaties span:nth-child(n+4) { display:none; }
+.card { max-height:85vh; overflow-y:auto; }
