@@ -13,7 +13,7 @@ import {
   onSnapshot
 } from "firebase/firestore";
 import { MOODS } from "./config";
-
+import Vent from "./Vent";
 // ================= NAVBAR =================
 function Navbar() {
   return (
