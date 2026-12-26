@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, addDoc, deleteDoc, doc, setDoc, onSnapshot } from "firebase/firestore";
+import { collection, addDoc, deleteDoc, doc, setDoc, onSnapshot, arrayUnion } from "firebase/firestore";
 import { db } from "./firebase";
 
 export default function Vent({ role }) {
@@ -8,6 +8,7 @@ export default function Vent({ role }) {
   const [items, setItems] = useState([]);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const [drafts, setDrafts] = useState({});
 
   useEffect(() => {
     if (!open) return;
@@ -38,6 +39,15 @@ export default function Vent({ role }) {
     if (i.fixed) change[`fixed${partner}`] = true; // older entries marked fixed
     return setDoc(doc(db, "vents", i.id), change, { merge: true });
   });
+
+  const comment = (i) => {
+    const body = (drafts[i.id] || "").trim();
+    if (!body) return;
+    run(async () => {
+      await setDoc(doc(db, "vents", i.id), { comments: arrayUnion({ from: role, text: body, at: Date.now() }) }, { merge: true });
+      setDrafts((d) => ({ ...d, [i.id]: "" }));
+    });
+  };
 
   const shown = items
     .filter((i) => !!isFixed(i) === (tab === "fixed"))
@@ -72,6 +82,22 @@ export default function Vent({ role }) {
               <div key={i.id} className="card" style={{ width: "auto", padding: 16, marginBottom: 12, textAlign: "left" }}>
                 <small><b style={{ fontSize: "inherit" }}>{i.from}</b> · {new Date(i.createdAt).toLocaleDateString()}</small>
                 <p style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{i.text}</p>
+                {(i.comments || []).map((c) => (
+                  <div key={c.at + c.from} style={{ background: "#fff0f5", borderRadius: 12, padding: "6px 10px", marginBottom: 6, fontSize: 14, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                    <b style={{ fontSize: "inherit" }}>{c.from}</b> · <small>{new Date(c.at).toLocaleDateString()}</small>
+                    <div>{c.text}</div>
+                  </div>
+                ))}
+                <div style={{ display: "flex", gap: 6, margin: "8px 0 12px" }}>
+                  <input
+                    value={drafts[i.id] || ""}
+                    onChange={(e) => setDrafts((d) => ({ ...d, [i.id]: e.target.value }))}
+                    onKeyDown={(e) => e.key === "Enter" && comment(i)}
+                    placeholder="Add a comment..."
+                    style={{ flex: 1, minWidth: 0, padding: "8px 12px", fontSize: 14 }}
+                  />
+                  <button className="pill" style={small} onClick={() => comment(i)}>Send</button>
+                </div>
                 {!isFixed(i) && (
                   <small style={{ display: "block", marginBottom: 8 }}>
                     M {i.fixedM ? "✓" : "…"} | K {i.fixedK ? "✓" : "…"}
