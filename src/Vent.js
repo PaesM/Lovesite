@@ -30,8 +30,17 @@ export default function Vent({ role }) {
     });
   };
 
+  const partner = role === "M" ? "K" : "M";
+  const isFixed = (i) => i.fixed || (i.fixedM && i.fixedK);
+  const confirmed = (i) => i.fixed || i[`fixed${role}`];
+  const toggle = (i) => run(() => {
+    const change = { [`fixed${role}`]: !confirmed(i), fixed: false };
+    if (i.fixed) change[`fixed${partner}`] = true; // older entries marked fixed
+    return setDoc(doc(db, "vents", i.id), change, { merge: true });
+  });
+
   const shown = items
-    .filter((i) => i.fixed === (tab === "fixed"))
+    .filter((i) => !!isFixed(i) === (tab === "fixed"))
     .sort((a, b) => b.createdAt - a.createdAt);
 
   const small = { padding: "6px 12px", fontSize: 13 };
@@ -63,8 +72,13 @@ export default function Vent({ role }) {
               <div key={i.id} className="card" style={{ width: "auto", padding: 16, marginBottom: 12, textAlign: "left" }}>
                 <small><b style={{ fontSize: "inherit" }}>{i.from}</b> · {new Date(i.createdAt).toLocaleDateString()}</small>
                 <p style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{i.text}</p>
-                <button className="pill" style={small} onClick={() => run(() => setDoc(doc(db, "vents", i.id), { fixed: !i.fixed }, { merge: true }))}>
-                  {i.fixed ? "Not fixed yet" : "We fixed it ✓"}
+                {!isFixed(i) && (
+                  <small style={{ display: "block", marginBottom: 8 }}>
+                    M {i.fixedM ? "✓" : "…"} | K {i.fixedK ? "✓" : "…"}
+                  </small>
+                )}
+                <button className="pill" style={small} onClick={() => toggle(i)}>
+                  {isFixed(i) ? "Not fixed yet" : confirmed(i) ? `Undo (waiting for ${partner})` : "I think it's fixed ✓"}
                 </button>
                 {i.from === role && (
                   <button style={{ ...small, marginLeft: 8, background: "none", border: 0, cursor: "pointer" }}
