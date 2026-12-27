@@ -14,7 +14,7 @@ export const REASONS = [
 export const MOODS = [
   { emoji: "(˶ᵔ ᵕ ᵔ˶)", label: "Happy", line: "keep that smile going" },
   { emoji: "(╥_╥)", label: "Sad", line: "go give a hug" },
-  { emoji: "(¬､¬)", label: "Angry", line: "approach with snacks" },
+  { emoji: "٩(ˋᗣˊꐦ)و", label: "Angry", line: "approach with snacks" },
   { emoji: "(ㆆࡇㆆ\")", label: "Annoyed", line: "tread carefully" },
   { emoji: "(っ- ‸ - ς)", label: "Shy", line: "be extra sweet" },
   { emoji: "( ;´ - `;)", label: "Miss you", line: "send a message now" },
@@ -27,8 +27,7 @@ export const MOODS = [
   { emoji: "𐔌՞- . -՞𐦯 ᶻ𝗓𐰁", label: "Sleepy", line: "tuck them in" },
   { emoji: "꜀( ꜆-ࡇ-)꜆", label: "Tired", line: "let them rest" },
   { emoji: "٩(ˊᗜˋ*)و", label: "Excited", line: "ask them why!" },
-  { emoji: "(๑>؂•̀๑)", label: "Playful", line: "watch out" },
-  { emoji: "(｡- .•)", label: "Sulking", line: "lambing time" },
+  { emoji: "(⸝⸝⩌ ⤙ ⩌⸝⸝)", label: "Sulking", line: "lambing time" },
   { emoji: "(´･ω･`)?", label: "Confused", line: "help them out" },
-  { emoji: "(⸝⸝> ᴗ•⸝⸝)", label: "In love", line: "say it back" },
+  { emoji: "(⸝⸝⸝>﹏<⸝⸝⸝)", label: "In love", line: "say it back" },
 ];

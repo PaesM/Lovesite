@@ -15,6 +15,8 @@ import {
 import { MOODS } from "./config";
 import Vent from "./Vent";
 import MoodHistory from "./MoodHistory";
+import NotifyButton from "./NotifyButton";
+import { notify } from "./notify";
 // ================= NAVBAR =================
 function Navbar() {
   return (

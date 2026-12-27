@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { collection, addDoc, deleteDoc, doc, setDoc, onSnapshot, arrayUnion } from "firebase/firestore";
 import { db } from "./firebase";
+import { notify } from "./notify";
 
 export default function Vent({ role }) {
   const [open, setOpen] = useState(false);
@@ -44,6 +45,7 @@ export default function Vent({ role }) {
     if (!text.trim()) return;
     run(async () => {
       await addDoc(collection(db, "vents"), { text: text.trim(), from: role, createdAt: Date.now(), fixed: false });
+      notify(role, "vent");
       setText("");
       setTab("open");
     });
@@ -63,6 +65,7 @@ export default function Vent({ role }) {
     if (!body) return;
     run(async () => {
       await setDoc(doc(db, "vents", i.id), { comments: arrayUnion({ from: role, text: body, at: Date.now() }) }, { merge: true });
+      notify(role, "comment");
       setDrafts((d) => ({ ...d, [i.id]: "" }));
     });
   };

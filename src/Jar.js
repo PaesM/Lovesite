@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { collection, addDoc, doc, setDoc, onSnapshot } from "firebase/firestore";
 import { db } from "./firebase";
+import { notify } from "./notify";
 
 export default function Jar({ role, partner, today, onClose }) {
   const [reasons, setReasons] = useState(null);
@@ -37,6 +38,7 @@ export default function Jar({ role, partner, today, onClose }) {
     setStatus("Adding...");
     try {
       await addDoc(collection(db, "reasons"), { text: text.trim(), from: role, seenOn: "" });
+      notify(role, "reason");
       setText("");
       setStatus(`Dropped into ${partner}'s jar 💗`);
     } catch {
