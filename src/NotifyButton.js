@@ -10,7 +10,7 @@ export default function NotifyButton({ role }) {
     }
   }, [role]);
 
-  if (!canNotify() || state === "on") return null;
+  if (!canNotify()) return null;
 
   const turnOn = async () => {
     try {
