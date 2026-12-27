@@ -222,6 +222,7 @@ const startMusic = () => {
   const pickMood = async (label) => {
     try {
       await setDoc(doc(db, "moods", today), { [role]: label }, { merge: true });
+      notify(role, "mood");
       setPopup(null);
     } catch (err) {
       console.error(err);
@@ -595,6 +596,7 @@ const cuteInput = {
     <button className="pill" onClick={() => setPopup("reason")}>🍯 Today's reason</button>
     <button className="pill" onClick={() => setPopup("mood")}>How are you today?</button>
     <Vent role={role} />
+    <NotifyButton role={role} />
         <div className="days">
       <span>As of today, <b style={{ fontSize: "inherit", color: "inherit" }}>{partner}</b> is feeling:</span>
       <span style={{ fontSize: 28, color: "#ff5c8a", whiteSpace: "nowrap" }}>
