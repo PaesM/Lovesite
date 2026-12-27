@@ -59,3 +59,8 @@ code {
 .anniversary { display:flex; flex-direction:column; gap:4px; width:90%; max-width:340px; margin:18px auto 0; padding:18px; box-sizing:border-box; border-radius:28px; color:#fff; background:linear-gradient(135deg,#ff5c8a,#ff9a76,#c774e8); box-shadow:0 8px 24px rgba(255,92,138,.5); animation:pop 1.6s ease-in-out infinite; }
 .anniversary strong { font-size:34px; font-weight:700; line-height:1.1; }
 @keyframes pop { 50% { transform:scale(1.04); } }
+.floaties { display:none; }
+.name { position:relative; display:inline-block; margin-top:34px; font-size:clamp(44px, 15vw, 68px); }
+.name::before, .name::after { position:absolute; top:-30px; font-size:26px; text-shadow:none; animation:bob 4s ease-in-out infinite; }
+.name::before { content:"💗"; left:-4px; }
+.name::after { content:"🌸"; right:-4px; animation-delay:.7s; }
