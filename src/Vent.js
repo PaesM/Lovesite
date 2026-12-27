@@ -9,13 +9,31 @@ export default function Vent({ role }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [drafts, setDrafts] = useState({});
+  const [seen, setSeen] = useState(null);
 
   useEffect(() => {
-    if (!open) return;
     return onSnapshot(collection(db, "vents"),
       (snap) => setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
       () => setError("Couldn't load. Check your connection."));
-  }, [open]);
+  }, []);
+
+  useEffect(
+    () => onSnapshot(doc(db, "seen", role),
+      (snap) => setSeen(snap.data()?.vents || 0),
+      () => {}),
+    [role]
+  );
+
+  // newest post or comment from the other person
+  const latest = Math.max(0, ...items.flatMap((i) => [
+    i.from !== role ? i.createdAt : 0,
+    ...(i.comments || []).filter((c) => c.from !== role).map((c) => c.at)
+  ]));
+  const hasNew = seen !== null && latest > seen;
+
+  useEffect(() => {
+    if (open && hasNew) setDoc(doc(db, "seen", role), { vents: latest }, { merge: true }).catch(() => {});
+  }, [open, hasNew, latest, role]);
 
   const run = async (action) => {
     setError("");
@@ -57,7 +75,12 @@ export default function Vent({ role }) {
 
   return (
     <>
-      <button className="pill" onClick={() => setOpen(true)}>💬 Talk it out</button>
+      <button className="pill" style={{ position: "relative" }} onClick={() => setOpen(true)}>
+        💬 Talk it out
+        {hasNew && !open && (
+          <span style={{ position: "absolute", top: -8, right: -14, background: "#ffd84d", color: "#6b3b57", borderRadius: 999, padding: "2px 7px", fontSize: 11 }}>new</span>
+        )}
+      </button>
       {open && (
         <div className="overlay" style={{ display: "block", overflowY: "auto", background: "#ffe9f0" }}>
           <div style={{ maxWidth: 420, margin: "0 auto", padding: "20px 16px 40px" }}>

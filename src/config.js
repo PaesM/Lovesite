@@ -23,4 +23,12 @@ export const MOODS = [
   { emoji: "(˶¬ᴗ¬˶)", label: "Horny", line: "oh? 👀" },
   { emoji: "(ㆆ_ㆆ)", label: "Neutral", line: "just checking in" },
   { emoji: "(˶˃𐃷˂˶)", label: "Bored", line: "entertain them" },
+  { emoji: "( ꩜ ᯅ ꩜;)", label: "Feel ill", line: "take care of them" },
+  { emoji: "𐔌՞- . -՞𐦯 ᶻ𝗓𐰁", label: "Sleepy", line: "tuck them in" },
+  { emoji: "꜀( ꜆-ࡇ-)꜆", label: "Tired", line: "let them rest" },
+  { emoji: "٩(ˊᗜˋ*)و", label: "Excited", line: "ask them why!" },
+  { emoji: "(๑>؂•̀๑)", label: "Playful", line: "watch out" },
+  { emoji: "(｡- .•)", label: "Sulking", line: "lambing time" },
+  { emoji: "(´･ω･`)?", label: "Confused", line: "help them out" },
+  { emoji: "(⸝⸝> ᴗ•⸝⸝)", label: "In love", line: "say it back" },
 ];

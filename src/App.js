@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { MOODS } from "./config";
 import Vent from "./Vent";
+import MoodHistory from "./MoodHistory";
 // ================= NAVBAR =================
 function Navbar() {
   return (
@@ -603,6 +604,7 @@ const cuteInput = {
         You: {moodOf(role)?.label || "not picked yet"}
       </small>
     </div>
+    <MoodHistory />
   </div>
 </div>
       </section>
