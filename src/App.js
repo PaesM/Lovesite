@@ -17,6 +17,7 @@ import Vent from "./Vent";
 import MoodHistory from "./MoodHistory";
 import NotifyButton from "./NotifyButton";
 import { notify } from "./notify";
+import Extras from "./Extras";
 // ================= NAVBAR =================
 function Navbar() {
   return (
@@ -592,6 +593,7 @@ const cuteInput = {
           Next ⏭
         </button>
                 </div>
+  <Extras role={role} />
   <div className="daily">
     <button className="pill" onClick={() => setPopup("reason")}>🍯 Today's reason</button>
     <button className="pill" onClick={() => setPopup("mood")}>How are you today?</button>

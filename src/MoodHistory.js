@@ -49,7 +49,7 @@ export default function MoodHistory() {
             {days && <div style={row}><span /><strong>M</strong><strong>K</strong></div>}
             {days && days.map((d) => (
               <div key={d.key} style={row}>
-                <span>{d.name}</span>
+                <span>{d.name}{d.key.endsWith("-04-11") && <b style={{ display: "block", fontSize: 12, color: "#ff5c8a" }}>Happy Anniversary! 💖</b>}</span>
                 <div>{face(d.moods.M)}</div>
                 <div>{face(d.moods.K)}</div>
               </div>
